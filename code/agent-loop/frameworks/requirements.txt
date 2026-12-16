@@ -1,0 +1,9 @@
+# The exact versions that ran on 1 Dec 2026 against a local llama-server.
+# These frameworks change fast: openai-agents 1.0 (in alpha on 4 Dec 2026) changes the imports.
+openai==3.61.0
+openai-agents==0.26.1
+langchain==1.5.2
+langchain-openai==1.8.5
+langgraph==1.2.25
+pydantic-ai-slim[openai]==2.77.0
+smolagents==1.26.0
