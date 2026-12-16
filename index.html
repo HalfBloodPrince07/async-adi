@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Async Adi: how AI systems work inside</title>
+<meta name="description" content="Adi opens up AI systems, builds them in Python and shows what breaks. Videos, code to copy and things to try in your browser.">
+<meta property="og:title" content="Async Adi: how AI systems work inside">
+<meta property="og:description" content="Adi opens up AI systems, builds them in Python and shows what breaks. Videos, code to copy and things to try in your browser.">
+<meta property="og:image" content="https://halfbloodprince07.github.io/async-adi/assets/mcp-2026.jpg">
+<meta property="og:url" content="https://halfbloodprince07.github.io/async-adi/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://halfbloodprince07.github.io/async-adi/">
+<link rel="icon" href="./assets/logo-96.png">
+<script>try{const t=localStorage.getItem('adi-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Mukta:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="./assets/site.css?v=5a65a4d7">
+</head>
+<body>
+<header><div class="w"><a class="logo" href="./" aria-label="Async Adi, home"><i>async</i> Adi<b>_</b></a>
+<nav aria-label="Main"><a href="./videos/">Videos</a><a href="./#about">About</a><a class="yt" href="https://www.youtube.com/@AsyncAdi">YouTube</a></nav>
+<button id="theme" type="button">Light</button></div></header>
+<main>
+<div class="w intro">
+<div><img class="face" src="assets/adi.jpg" width="132" height="132" alt="The Async Adi logo">
+<h1>Hi, I'm Adi. I open up AI systems and show you how they work.</h1>
+<p class="lead">I'm an Applied AI Engineer in Bangalore. In each video I take one piece of modern AI, draw it on a board, build it in Python and show you what breaks.</p>
+<div class="ctl"><a class="btn go" href="videos/">See all videos</a><a class="btn" href="https://www.youtube.com/@AsyncAdi">Watch on YouTube</a></div></div>
+<div class="box board"><p class="cap" id="bt">What's inside an AI agent? Tap a part.</p>
+<div class="map" role="group" aria-labelledby="bt"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 14V50M17 50H50M50 50H83M17 88V50M83 88V50"/></svg>
+<button type="button" data-p="model" style="left:50%;top:14%;--c:var(--lav)">Model</button>
+<button type="button" data-p="memory" style="left:17%;top:50%;--c:var(--grn)">Memory</button>
+<button type="button" data-p="loop" style="left:50%;top:50%;--c:var(--yel)">The loop</button>
+<button type="button" data-p="tools" style="left:83%;top:50%;--c:var(--cyan)">Tools</button>
+<button type="button" data-p="skills" style="left:17%;top:88%;--c:var(--grn)">Skills</button>
+<button type="button" data-p="mcp" style="left:83%;top:88%;--c:var(--cyan)">MCP</button></div>
+<div id="part" aria-live="polite"></div></div>
+</div>
+<section><div class="w"><div class="row"><h2>Latest videos</h2><a href="videos/">All videos</a></div>
+<div class="grid"><article class="vid"><img src="assets/agent-loop.jpg" width="1280" height="720" alt=""><div><h3>An AI agent is just a while loop</h3><p class="meta"><b>Coming soon</b>, 33 min</p><p>Build an agent from scratch in under 60 lines of Python, with no framework and a local model. Then see what breaks.</p></div></article><article class="vid"><img src="assets/mcp-2026.jpg" width="1280" height="720" alt="" loading="lazy"><div><h3><a href="videos/mcp-2026/">MCP in 2026: how it works inside</a></h3><p class="meta">9 December 2026, 33 min</p><p>Build a small notes server in Python and plug it into Claude Desktop, Claude Code or a free local model.</p></div></article></div></div></section>
+<section id="about"><div class="w ab"><h2>About me</h2><div>
+<p class="lead">I build agents and document search (RAG) for production at work. On the channel, I build the same things small enough to understand.</p>
+<p>Outside work I've also built MCP servers, and an assistant that runs on local models on my own PC.</p>
+<p>Every video comes with its code. Copy it, run it and break it. If something doesn't work, tell me in the comments on that video and I'll look.</p>
+</div></div></section>
+
+</main>
+<footer><div class="w"><span>Async Adi. How AI systems work inside, and where they break.</span><span><a href="https://www.youtube.com/@AsyncAdi">YouTube</a> <a href="https://github.com/HalfBloodPrince07/async-adi">Code on GitHub</a></span></div></footer>
+<script src="./assets/common.js?v=879ba543"></script>
+<script src="./assets/home.js?v=4128790c"></script>
+</body>
+</html>

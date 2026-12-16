@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP in 2026: how it works inside | Async Adi</title>
+<meta name="description" content="Build a small notes server in Python and plug it into Claude Desktop, Claude Code or a free local model.">
+<meta property="og:title" content="MCP in 2026: how it works inside | Async Adi">
+<meta property="og:description" content="Build a small notes server in Python and plug it into Claude Desktop, Claude Code or a free local model.">
+<meta property="og:image" content="https://halfbloodprince07.github.io/async-adi/assets/mcp-2026.jpg">
+<meta property="og:url" content="https://halfbloodprince07.github.io/async-adi/videos/mcp-2026/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://halfbloodprince07.github.io/async-adi/videos/mcp-2026/">
+<link rel="icon" href="../../assets/logo-96.png">
+<script>try{const t=localStorage.getItem('adi-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Mukta:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css?v=5a65a4d7">
+</head>
+<body>
+<header><div class="w"><a class="logo" href="../../" aria-label="Async Adi, home"><i>async</i> Adi<b>_</b></a>
+<nav aria-label="Main"><a href="../../videos/" aria-current="page">Videos</a><a href="../../#about">About</a><a class="yt" href="https://www.youtube.com/@AsyncAdi">YouTube</a></nav>
+<button id="theme" type="button">Light</button></div></header>
+<main>
+<div class="w page">
+<p class="crumb"><a href="../">Videos</a> / MCP in 2026</p>
+<h1>MCP in 2026: how it works inside</h1><p class="meta">9 December 2026, 33 min</p>
+<div class="watch"><div class="player" data-id="eMhswMx7lz0" data-title="MCP in 2026: how it works inside"><a href="https://youtu.be/eMhswMx7lz0" aria-label="Play the video"><img src="../../assets/mcp-2026.jpg" width="1280" height="720" alt=""></a></div><div class="chapters"><h2 class="small">Chapters</h2><ol><li><a href="https://youtu.be/eMhswMx7lz0?t=0" data-t="0"><code>0:00</code><span>Intro</span></a></li><li><a href="https://youtu.be/eMhswMx7lz0?t=71" data-t="71"><code>1:11</code><span>How MCP works</span></a></li><li><a href="https://youtu.be/eMhswMx7lz0?t=756" data-t="756"><code>12:36</code><span>What changed in 2026</span></a></li><li><a href="https://youtu.be/eMhswMx7lz0?t=1046" data-t="1046"><code>17:26</code><span>Build it in code</span></a></li><li><a href="https://youtu.be/eMhswMx7lz0?t=1317" data-t="1317"><code>21:57</code><span>Bonus: a free local model with LM Studio</span></a></li><li><a href="https://youtu.be/eMhswMx7lz0?t=1544" data-t="1544"><code>25:44</code><span>Bug hunt: 5 things that will break</span></a></li><li><a href="https://youtu.be/eMhswMx7lz0?t=1712" data-t="1712"><code>28:32</code><span>Recap: all of MCP in 3 minutes</span></a></li><li><a href="https://youtu.be/eMhswMx7lz0?t=1859" data-t="1859"><code>30:59</code><span>Interview corner: the 60-second answer</span></a></li></ol></div></div>
+<p class="lead">Build a small notes server in Python and plug it into Claude Desktop, Claude Code or a free local model.</p>
+<nav class="jump" aria-label="On this page"><a href="#try">Try the server</a><a href="#code">Code</a><a href="#run">Run it</a><a href="#bugs">Five bugs</a></nav>
+<h2 id="try">Try the server</h2>
+<p>Save a note or search for one, and watch the messages the app and the server send each other.</p>
+<div class="box" id="mcp">
+<div class="two"><div><p class="cap">Pick something to do</p><div class="seg" id="kinds"></div>
+<form id="f"><div id="fields"></div><button class="go" type="submit" id="send">Save the note</button></form></div>
+<div><div class="cap">Messages <label class="chk"><input type="checkbox" id="full"> Show full messages</label></div><div id="wire" tabindex="0" role="region" aria-label="Messages between the app and the server"></div></div></div>
+<div class="db"><p class="cap">notes.db</p><div class="scroll"><table><thead><tr><th>id</th><th>title</th><th>body</th><th>created (UTC)</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</div>
+<p class="soft">This playground is a copy that runs in your browser, so nothing is sent or saved. Its messages follow the ones I captured from the real server with mcp 2.3.0.</p>
+<h2 id="code">Copy the code</h2>
+<div class="box files"><div class="tabs" role="tablist"><button type="button" role="tab" id="c-t0" aria-controls="c-p0" aria-selected="true" tabindex="0">notes_server.py</button><button type="button" role="tab" id="c-t1" aria-controls="c-p1" aria-selected="false" tabindex="-1">local_llm_host.py</button></div><div class="code" role="tabpanel" id="c-p0" aria-labelledby="c-t0"><div class="bartop"><span>The complete server: two tools, a resource and a prompt.</span><span class="acts"><a href="../../code/mcp-2026/notes_server.py" download>Download</a><button class="copy go" type="button">Copy file</button></span></div><pre tabindex="0"><code class="py"># notes_server.py
+import sys
+import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+
+from mcp.server import MCPServer
+
+mcp = MCPServer(&quot;notes&quot;)
+
+# Absolute path: the server may be launched from any folder
+DB = Path(__file__).parent / &quot;notes.db&quot;
+
+
+@contextmanager
+def db():
+    &quot;&quot;&quot;Open the database, commit on success, and always close it.&quot;&quot;&quot;
+    conn = sqlite3.connect(DB)
+    try:
+        conn.execute(
+            &quot;CREATE TABLE IF NOT EXISTS notes (&quot;
+            &quot;id INTEGER PRIMARY KEY, title TEXT, body TEXT, &quot;
+            &quot;created TEXT DEFAULT CURRENT_TIMESTAMP)&quot;
+        )
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
+
+
+@mcp.tool()
+async def add_note(title: str, body: str) -&gt; str:
+    &quot;&quot;&quot;Save a note. Use this when the user asks you to remember something.&quot;&quot;&quot;
+    print(&quot;debug: saving&quot;, title, file=sys.stderr)
+    with db() as conn:
+        conn.execute(&quot;INSERT INTO notes (title, body) VALUES (?, ?)&quot;, (title, body))
+    return f&quot;Saved note: {title}&quot;
+
+
+@mcp.tool()
+async def search_notes(query: str) -&gt; str:
+    &quot;&quot;&quot;Search saved notes by a keyword in the title or body. Returns up to 5 notes, newest first.&quot;&quot;&quot;
+    with db() as conn:
+        rows = conn.execute(
+            &quot;SELECT title, body FROM notes WHERE title LIKE ? OR body LIKE ? &quot;
+            &quot;ORDER BY id DESC LIMIT 5&quot;,
+            (f&quot;%{query}%&quot;, f&quot;%{query}%&quot;),
+        ).fetchall()
+    if not rows:
+        return &quot;No matching notes.&quot;
+    return &quot;\n\n&quot;.join(f&quot;{t}: {b}&quot; for t, b in rows)
+
+
+@mcp.resource(&quot;notes://recent&quot;)
+def recent_notes() -&gt; str:
+    &quot;&quot;&quot;The 5 most recent notes.&quot;&quot;&quot;
+    with db() as conn:
+        rows = conn.execute(&quot;SELECT title, body FROM notes ORDER BY id DESC LIMIT 5&quot;).fetchall()
+    return &quot;\n&quot;.join(f&quot;- {t}: {b}&quot; for t, b in rows) or &quot;No notes yet.&quot;
+
+
+@mcp.prompt()
+def summarize_notes(topic: str) -&gt; str:
+    &quot;&quot;&quot;Ask the model to summarize everything saved about a topic.&quot;&quot;&quot;
+    return f&quot;Search my notes for &#x27;{topic}&#x27; and give me a short summary with dates.&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    mcp.run(transport=&quot;stdio&quot;)
+</code></pre></div><div class="code" role="tabpanel" id="c-p1" aria-labelledby="c-t1" hidden><div class="bartop"><span>Connects a local model in LM Studio to the same server.</span><span class="acts"><a href="../../code/mcp-2026/local_llm_host.py" download>Download</a><button class="copy go" type="button">Copy file</button></span></div><pre tabindex="0"><code class="py">&quot;&quot;&quot;A tiny MCP host: your local LLM (LM Studio) + the notes MCP server.
+
+Usage: uv run python local_llm_host.py &quot;Remember this: send the rent by the 5th&quot;
+Needs LM Studio&#x27;s local server running (Developer tab, port 1234) with a model loaded.
+&quot;&quot;&quot;
+import asyncio
+import json
+import sys
+import urllib.request
+from pathlib import Path
+
+from mcp import Client
+from mcp.client.stdio import StdioServerParameters
+
+sys.stdout.reconfigure(encoding=&quot;utf-8&quot;)  # Windows console: models like emoji
+
+LLM_URL = &quot;http://localhost:1234/v1/chat/completions&quot;
+MODEL = &quot;qwen3.5-4b&quot;  # change this to the model name LM Studio shows you
+SERVER = Path(__file__).parent / &quot;notes_server.py&quot;
+
+
+def ask_llm(messages, tools):
+    body = json.dumps({&quot;model&quot;: MODEL, &quot;messages&quot;: messages, &quot;tools&quot;: tools, &quot;temperature&quot;: 0.2}).encode()
+    req = urllib.request.Request(LLM_URL, body, {&quot;Content-Type&quot;: &quot;application/json&quot;})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        return json.load(r)[&quot;choices&quot;][0][&quot;message&quot;]
+
+
+async def main(question: str) -&gt; None:
+    params = StdioServerParameters(command=sys.executable, args=[str(SERVER)])
+    async with Client(params) as client:
+        # 1. MCP: ask the server which tools it has, and give them to the model in OpenAI format
+        listed = await client.list_tools()
+        tools = [{&quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: t.name, &quot;description&quot;: t.description or &quot;&quot;,
+                                                   &quot;parameters&quot;: t.input_schema}} for t in listed.tools]
+        print(&quot;tools from MCP server:&quot;, [t.name for t in listed.tools])
+        messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}]
+        for _ in range(5):
+            # 2. the model either answers, or asks for a tool call
+            msg = ask_llm(messages, tools)
+            calls = msg.get(&quot;tool_calls&quot;) or []
+            if not calls:
+                print(&quot;\nLLM:&quot;, msg.get(&quot;content&quot;, &quot;&quot;).strip())
+                return
+            messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: msg.get(&quot;content&quot;) or &quot;&quot;, &quot;tool_calls&quot;: calls})
+            for call in calls:
+                name, args = call[&quot;function&quot;][&quot;name&quot;], json.loads(call[&quot;function&quot;][&quot;arguments&quot;] or &quot;{}&quot;)
+                print(f&quot;model asks: {name}({args})&quot;)
+                # 3. the host (this script) runs it through MCP, and the result goes back to the model
+                result = await client.call_tool(name, args)
+                text = &quot;\n&quot;.join(c.text for c in result.content if getattr(c, &quot;text&quot;, None))
+                print(&quot;server says:&quot;, text)
+                messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call[&quot;id&quot;], &quot;content&quot;: text})
+        print(&quot;Stopped after 5 rounds.&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main(&quot; &quot;.join(sys.argv[1:]) or &quot;What do my notes say about a birthday?&quot;))
+</code></pre></div></div>
+<details><summary>Build it part by part</summary><h3>Imports and the server</h3><p>In mcp 2.x the class is <code>MCPServer</code>. Older tutorials import <code>FastMCP</code>, which is gone.</p><div class="code cmd"><pre><code class="py"># notes_server.py
+import sys
+import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+
+from mcp.server import MCPServer
+
+mcp = MCPServer(&quot;notes&quot;)</code></pre><button class="copy" type="button">Copy</button></div><h3>The database path</h3><p>It sits next to the script, so it doesn't move when Claude starts the server from another folder.</p><div class="code cmd"><pre><code class="py"># Absolute path: the server may be launched from any folder
+DB = Path(__file__).parent / &quot;notes.db&quot;</code></pre><button class="copy" type="button">Copy</button></div><h3>The database helper</h3><p><code>with sqlite3.connect()</code> commits but doesn't close, so this closes the database in <code>finally</code>.</p><div class="code cmd"><pre><code class="py">@contextmanager
+def db():
+    &quot;&quot;&quot;Open the database, commit on success, and always close it.&quot;&quot;&quot;
+    conn = sqlite3.connect(DB)
+    try:
+        conn.execute(
+            &quot;CREATE TABLE IF NOT EXISTS notes (&quot;
+            &quot;id INTEGER PRIMARY KEY, title TEXT, body TEXT, &quot;
+            &quot;created TEXT DEFAULT CURRENT_TIMESTAMP)&quot;
+        )
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()</code></pre><button class="copy" type="button">Copy</button></div><h3>The first tool: add_note</h3><p>The model reads the docstring to decide when to use the tool. Write it like a prompt.</p><div class="code cmd"><pre><code class="py">@mcp.tool()
+async def add_note(title: str, body: str) -&gt; str:
+    &quot;&quot;&quot;Save a note. Use this when the user asks you to remember something.&quot;&quot;&quot;
+    print(&quot;debug: saving&quot;, title, file=sys.stderr)
+    with db() as conn:
+        conn.execute(&quot;INSERT INTO notes (title, body) VALUES (?, ?)&quot;, (title, body))
+    return f&quot;Saved note: {title}&quot;</code></pre><button class="copy" type="button">Copy</button></div><h3>The second tool: search_notes</h3><p>The <code>?</code> marks keep the search safe, whatever the model sends.</p><div class="code cmd"><pre><code class="py">@mcp.tool()
+async def search_notes(query: str) -&gt; str:
+    &quot;&quot;&quot;Search saved notes by a keyword in the title or body. Returns up to 5 notes, newest first.&quot;&quot;&quot;
+    with db() as conn:
+        rows = conn.execute(
+            &quot;SELECT title, body FROM notes WHERE title LIKE ? OR body LIKE ? &quot;
+            &quot;ORDER BY id DESC LIMIT 5&quot;,
+            (f&quot;%{query}%&quot;, f&quot;%{query}%&quot;),
+        ).fetchall()
+    if not rows:
+        return &quot;No matching notes.&quot;
+    return &quot;\n\n&quot;.join(f&quot;{t}: {b}&quot; for t, b in rows)</code></pre><button class="copy" type="button">Copy</button></div><h3>The resource, the prompt and run</h3><p>A resource is data the app can read. A prompt is a ready-made request the user can pick.</p><div class="code cmd"><pre><code class="py">@mcp.resource(&quot;notes://recent&quot;)
+def recent_notes() -&gt; str:
+    &quot;&quot;&quot;The 5 most recent notes.&quot;&quot;&quot;
+    with db() as conn:
+        rows = conn.execute(&quot;SELECT title, body FROM notes ORDER BY id DESC LIMIT 5&quot;).fetchall()
+    return &quot;\n&quot;.join(f&quot;- {t}: {b}&quot; for t, b in rows) or &quot;No notes yet.&quot;
+
+
+@mcp.prompt()
+def summarize_notes(topic: str) -&gt; str:
+    &quot;&quot;&quot;Ask the model to summarize everything saved about a topic.&quot;&quot;&quot;
+    return f&quot;Search my notes for &#x27;{topic}&#x27; and give me a short summary with dates.&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    mcp.run(transport=&quot;stdio&quot;)</code></pre><button class="copy" type="button">Copy</button></div></details>
+<h2 id="run">Run it</h2>
+<ol class="steps">
+<li><h3>Set up the project</h3><p>You need <a href="https://docs.astral.sh/uv/">uv</a>. Save <code>notes_server.py</code> in the new folder.</p><div class="code cmd"><pre><code>uv init notes
+cd notes
+uv add &quot;mcp[cli]&quot;</code></pre><button class="copy" type="button">Copy</button></div></li>
+<li><h3>Test it in the MCP Inspector</h3><p>The first run downloads the Inspector. Press y if it asks.</p><div class="code cmd"><pre><code>uv run mcp dev notes_server.py</code></pre><button class="copy" type="button">Copy</button></div></li>
+<li><h3>Connect it to Claude</h3><label for="path">Full path of your notes folder</label><input id="path" value="C:\mcp-demo\notes" spellcheck="false" autocomplete="off"><p><b>Claude Desktop:</b> add this to <code>claude_desktop_config.json</code>. If you already have other servers, add only the <code>notes</code> part. Then quit Claude Desktop fully and open it again.</p><div class="code cmd"><pre><code id="cfg"></code></pre><button class="copy" type="button">Copy</button></div><p><b>Claude Code:</b> run this in your terminal.</p><div class="code cmd"><pre><code id="cc"></code></pre><button class="copy" type="button">Copy</button></div></li>
+<li><h3>Or use a free local model</h3><p>Load a model in LM Studio and start its local server. Set <code>MODEL</code> in <code>local_llm_host.py</code> to your model's name, then run it from the notes folder.</p><div class="code cmd"><pre><code>uv run python local_llm_host.py &quot;Remember this: send the rent by the 5th&quot;</code></pre><button class="copy" type="button">Copy</button></div></li>
+</ol>
+<h2 id="bugs">Five bugs that break MCP servers</h2>
+<ol>
+<li><b>Old tutorial code.</b> <code>from mcp.server.fastmcp import FastMCP</code> fails on mcp 2.x. Use <code>MCPServer</code>.</li>
+<li><b>print() on stdio.</b> stdout is the pipe to the app, so a stray print can break it. Use <code>print(..., file=sys.stderr)</code>.</li>
+<li><b>Relative paths.</b> <code>"notes.db"</code> lands wherever the server was started. Use <code>Path(__file__).parent</code>.</li>
+<li><b>Vague docstrings.</b> If yours says "does stuff", the model won't know when to use your tool.</li>
+<li><b>Trust.</b> An MCP server is code running on your machine, and its descriptions can hide instructions. Install servers you trust and pin their versions.</li>
+</ol>
+
+<div class="row end"><a href="../">All videos</a></div>
+</div>
+
+</main>
+<footer><div class="w"><span>Async Adi. How AI systems work inside, and where they break.</span><span><a href="https://www.youtube.com/@AsyncAdi">YouTube</a> <a href="https://github.com/HalfBloodPrince07/async-adi">Code on GitHub</a></span></div></footer>
+<script src="../../assets/common.js?v=879ba543"></script>
+<script src="../../assets/player.js?v=9ecd7687"></script>
+<script src="../../assets/mcp-2026.js?v=d704554f"></script>
+</body>
+</html>
